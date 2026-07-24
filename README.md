@@ -54,6 +54,8 @@ Full spec — per-OS binding recipes, the LED/keymap HID protocol, and worked ex
 
 Six keys and a knob that can send any shortcut, run any command, hit a webhook, or talk to an AI agent. Some starting points:
 
+> **Here's some examples →** [**knappdynan.vercel.app**](https://knappdynan.vercel.app) walks through the whole range visually, from a plain shortcut to using the pad as a physical remote for AI agents (including the exact API calls behind each key). *In Swedish, but diagram-heavy.*
+
 - **Calls** — mute/unmute and camera toggle on keys, volume on the knob.
 - **Media** — play/pause and skip on keys, scrub or volume on the knob.
 - **Coding** — run tests, format, stage+commit on keys; undo/redo or editor zoom on the knob.
