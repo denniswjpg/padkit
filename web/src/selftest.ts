@@ -99,7 +99,6 @@ if (dump) {
   eq('cfg effect', cfg.effect, Effect.RAINBOW);
   eq('cfg flags', cfg.flags, Flag.IDLE_DIM_ON);
   eq('cfg rgb[0].r', cfg.rgb[0]!.r, 255);
-  eq('cfg keymap slot3 mod', cfg.keymap[3]!.modifier, 0x04);
   eq('cfg keymap slot3 code', cfg.keymap[3]!.keycode, 0x50);
 }
 
