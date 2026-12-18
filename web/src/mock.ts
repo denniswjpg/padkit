@@ -149,9 +149,8 @@ export class MockPadKit {
     }
 
     let o = 22;
-    for (let i = 0; i < this.state.keymap.length && o + 1 < REPORT_SIZE; i++, o += 2) {
-      b[o] = this.state.keymap[i]!.modifier;
-      b[o + 1] = this.state.keymap[i]!.keycode;
+    for (let i = 0; i < this.state.keymap.length && o < REPORT_SIZE; i++, o++) {
+      b[o] = this.state.keymap[i]!.keycode;
     }
     return b;
   }

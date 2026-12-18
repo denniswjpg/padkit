@@ -234,8 +234,9 @@ export function decodeConfigDump(data: DataView | Uint8Array): ConfigDump {
   }
 
   const keymap: KeyMapEntry[] = [];
-  for (let o = 22; o + 1 < REPORT_SIZE; o += 2) {
-    keymap.push({ modifier: b[o] ?? 0, keycode: b[o + 1] ?? 0 });
+  // Firmware dumps only keycodes (bytes 22..31, slots 0..9), no modifiers.
+  for (let o = 22; o < REPORT_SIZE; o++) {
+    keymap.push({ modifier: 0, keycode: b[o] ?? 0 });
   }
   return {
     brightness: b[1] ?? 0,
