@@ -2,6 +2,7 @@
 
 import {
   Action,
+  Capability,
   Cmd,
   InputType,
   REPORT_SIZE,
@@ -13,8 +14,10 @@ import {
   decodeConfigDump,
   decodeFwInfo,
   decodeInputEvent,
+  decodeKeymap,
   encodeGetConfig,
   encodeGetInfo,
+  encodeGetKeymap,
   encodeIdentify,
   encodeLoadDefaults,
   encodeSave,
@@ -24,6 +27,7 @@ import {
   encodeSetIdleDim,
   encodeSetKey,
   encodeSetRgb,
+  hasCapability,
   inputReportType,
   type Ack,
   type ConfigDump,
@@ -42,6 +46,7 @@ export interface PadKitEvents {
   input: (ev: InputEvent) => void;
   config: (cfg: ConfigDump) => void;
   info: (info: FwInfo) => void;
+  keymap: (keymap: KeyMapEntry[]) => void;
   ack: (ack: Ack) => void;
   error: (message: string) => void;
 }
@@ -60,6 +65,7 @@ export class PadKit {
     input: new Set(),
     config: new Set(),
     info: new Set(),
+    keymap: new Set(),
     ack: new Set(),
     error: new Set(),
   };
@@ -133,6 +139,13 @@ export class PadKit {
     await this.send(encodeGetConfig());
     const [info, config] = await Promise.all([infoP, configP]);
 
+    // The config dump carries no modifiers; newer firmware sends the full keymap.
+    if (config && info && hasCapability(info.capabilities, Capability.KEYMAP_READ)) {
+      const keymapP = this.once('keymap', 1500);
+      await this.send(encodeGetKeymap());
+      config.keymap = (await keymapP) ?? config.keymap;
+    }
+
     const payload = { info, config };
     this.emit('connect', payload);
     return payload;
@@ -183,6 +196,9 @@ export class PadKit {
       case InputType.FW_INFO:
         this.emit('info', decodeFwInfo(data));
         break;
+      case InputType.KEYMAP:
+        this.emit('keymap', decodeKeymap(data));
+        break;
       case InputType.ACK: {
         const ack = decodeAck(data);
         this.emit('ack', ack);
@@ -199,7 +215,7 @@ export class PadKit {
     }
   }
 
-  private once<K extends 'info' | 'config'>(
+  private once<K extends 'info' | 'config' | 'keymap'>(
     name: K,
     timeoutMs: number,
   ): Promise<Parameters<PadKitEvents[K]>[0] | null> {

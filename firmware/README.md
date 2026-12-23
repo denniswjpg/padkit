@@ -22,6 +22,10 @@ the firmware implements it exactly. Interface IF1 defines one **32-byte Output**
 report (host→device commands) and one **32-byte Input** report (device→host events
 and replies), **no report IDs**.
 
+## What v0.4 adds
+
+Full keymap read-back (`GET_KEYMAP`): the config tool can now read modifiers, and slot 10.
+
 ## What v0.3 adds
 
 Media keys: keymap codes `0xA8`–`0xAE` are sent as consumer-control usages (mute, volume,
@@ -62,7 +66,7 @@ make all      # bin + hex, keep intermediates
 make clean    # remove build artifacts
 ```
 
-`make bin` prints a FLASH/IRAM/XRAM size summary. The v0.3 build (media keys) is **6728 bytes** with SDCC 4.6.0
+`make bin` prints a FLASH/IRAM/XRAM size summary. The v0.4 build is **6799 bytes** with SDCC 4.6.0
 of flash (v0.1 was 4985); it fits the CH552's 16 KB with wide margin.
 
 ## USB descriptor sanity check

@@ -70,12 +70,14 @@ void USB_ISR(void) __interrupt(INT_NO_USB) {
 #define CMD_GET_INFO       0x09
 #define CMD_IDENTIFY       0x0A
 #define CMD_SET_IDLE_DIM   0x0B
+#define CMD_GET_KEYMAP     0x0C
 
 // Input report types (device -> host, byte[0])
 #define IN_EVENT           0x81
 #define IN_CONFIG_DUMP     0x82
 #define IN_FW_INFO         0x83
 #define IN_ACK             0x84
+#define IN_KEYMAP          0x85
 
 // INPUT_EVENT action codes
 #define ACT_KEY_DOWN       0x01
@@ -92,13 +94,13 @@ void USB_ISR(void) __interrupt(INT_NO_USB) {
 
 // Capabilities bitmask reported in FW_INFO
 //   bit0 persistent config, bit1 keymap remap, bit2 effects>1, bit3 idle dim,
-//   bit4 push-turn axis, bit5 media keys
-#define CAPS               0x0000003FUL
+//   bit4 push-turn axis, bit5 media keys, bit6 keymap read
+#define CAPS               0x0000007FUL
 
 #define FW_VER_MAJOR       0
-#define FW_VER_MINOR       3
+#define FW_VER_MINOR       4
 #define PROTO_VER_MAJOR    2
-#define PROTO_VER_MINOR    1
+#define PROTO_VER_MINOR    2
 
 // Default HID keyboard usages F13..F23 (page 0x07)
 #define HID_F13            0x68           // F14=0x69 ... F23=0x72
@@ -240,6 +242,15 @@ static void send_config_dump(void) {
   HID_sendVendor(vout);
 }
 
+// Full keymap: 11 x {modifier, keycode} at bytes 1..22. CONFIG_DUMP has no room.
+static void send_keymap(void) {
+  uint8_t i;
+  for(i = 0; i < 32; i++) vout[i] = 0;
+  vout[0] = IN_KEYMAP;
+  for(i = 0; i < 22; i++) vout[1 + i] = g_keymap[i];
+  HID_sendVendor(vout);
+}
+
 static void send_fw_info(void) {
   uint8_t i;
   for(i = 0; i < 32; i++) vout[i] = 0;
@@ -334,6 +345,10 @@ static void process_cmd(void) {
 
     case CMD_GET_CONFIG:
       send_config_dump();
+      break;
+
+    case CMD_GET_KEYMAP:
+      send_keymap();
       break;
 
     case CMD_GET_INFO:

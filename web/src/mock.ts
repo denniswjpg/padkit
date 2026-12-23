@@ -44,7 +44,8 @@ const MOCK_CAPS =
   Capability.EFFECTS_MULTI |
   Capability.IDLE_DIM |
   Capability.PUSH_TURN_AXIS |
-  Capability.MEDIA_KEYS;
+  Capability.MEDIA_KEYS |
+  Capability.KEYMAP_READ;
 
 export class MockPadKit {
   state: MockState = defaultState();
@@ -97,6 +98,8 @@ export class MockPadKit {
         return this.ack(Cmd.LOAD_DEFAULTS, 0);
       case Cmd.GET_CONFIG:
         return this.configDump();
+      case Cmd.GET_KEYMAP:
+        return this.keymapReport();
       case Cmd.GET_INFO:
         return this.fwInfo();
       default:
@@ -125,15 +128,25 @@ export class MockPadKit {
     const b = new Uint8Array(REPORT_SIZE);
     b[0] = InputType.FW_INFO;
     b[1] = 0;
-    b[2] = 3;
+    b[2] = 4;
     b[3] = 2;
-    b[4] = 1;
+    b[4] = 2;
     b[5] = MOCK_CAPS & 0xff;
     b[6] = (MOCK_CAPS >> 8) & 0xff;
     b[7] = (MOCK_CAPS >> 16) & 0xff;
     b[8] = (MOCK_CAPS >> 24) & 0xff;
     b[9] = KEY_COUNT;
     b[10] = LED_COUNT;
+    return b;
+  }
+
+  private keymapReport(): Uint8Array {
+    const b = new Uint8Array(REPORT_SIZE);
+    b[0] = InputType.KEYMAP;
+    this.state.keymap.forEach((e, i) => {
+      b[1 + i * 2] = e.modifier;
+      b[2 + i * 2] = e.keycode;
+    });
     return b;
   }
 
