@@ -6,7 +6,7 @@ The PadKit site on GitHub Pages. Three static pages, no backend, nothing leaves 
   from the real F13 to F18 keys.
 - `flash.html`, a guided WebUSB firmware flasher for the CH552 ROM bootloader.
 - `config.html`, a WebHID config tool that live-edits key colors, brightness, lighting effects
-  and the per-key keymap, then **saves to the device's own flash**.
+  and the per-key keymap (including media keys on firmware 0.3+), then **saves to the device's own flash**.
 
 It speaks the host side of the frozen [`docs/protocol-v2.md`](../docs/protocol-v2.md) vendor-HID
 protocol: 32-byte reports on the vendor collection (Usage Page `0xFF60`, Usage `0x61`), never the

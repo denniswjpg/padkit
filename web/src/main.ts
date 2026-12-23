@@ -199,8 +199,10 @@ function applyConfig(cfg: ConfigDump | null) {
   for (let i = 0; i < KEY_COUNT; i++) if (cfg.rgb[i]) state.rgb[i] = cfg.rgb[i]!;
 
   state.keymap = defaultKeymap();
+  // A full keymap is authoritative, including disabled slots.
+  const full = cfg.keymap.length === SLOT_COUNT;
   cfg.keymap.forEach((entry, i) => {
-    if (i < state.keymap.length && (entry.keycode !== 0 || entry.modifier !== 0)) {
+    if (i < state.keymap.length && (full || entry.keycode !== 0 || entry.modifier !== 0)) {
       state.keymap[i] = entry;
     }
   });
@@ -300,6 +302,7 @@ function buildKeycodeSelect(current: number, onChange: (code: number) => void): 
   const sel = el('select', { 'aria-label': 'Key to send' });
   sel.append(el('option', { value: '0', text: 'Nothing (key does not send)' }));
   for (const grp of KEYCODE_GROUPS) {
+    if (grp.cap && !capOK(grp.cap)) continue;
     const og = document.createElement('optgroup');
     og.label = grp.group;
     for (const o of grp.options) {
@@ -672,8 +675,11 @@ function main() {
     applyConfig(cfg);
     if (pad.connected) renderAll();
   });
-  pad.on('connect', () => {
+  pad.on('connect', ({ config }) => {
+    // Auto-reconnect never calls connect(), so the full keymap is applied here.
+    applyConfig(config);
     setConnUi(true);
+    renderAll();
     renderDirty();
   });
   pad.on('disconnect', () => {

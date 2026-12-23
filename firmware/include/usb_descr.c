@@ -160,6 +160,19 @@ __code uint8_t KbdReportDescr[] = {
     0x19, 0x00,                    //   USAGE_MINIMUM (0)
     0x29, 0xe7,                    //   USAGE_MAXIMUM (Keyboard Right GUI)
     0x81, 0x00,                    //   INPUT (Data,Ary,Abs)   -- 6 keycodes
+    0xc0,                          // END_COLLECTION
+
+    0x05, 0x0c,                    // USAGE_PAGE (Consumer)
+    0x09, 0x01,                    // USAGE (Consumer Control)
+    0xa1, 0x01,                    // COLLECTION (Application)
+    0x85, 0x02,                    //   REPORT_ID (2)   -- CON_report
+    0x15, 0x00,                    //   LOGICAL_MINIMUM (0)
+    0x26, 0xff, 0x03,              //   LOGICAL_MAXIMUM (0x3ff)
+    0x19, 0x00,                    //   USAGE_MINIMUM (0)
+    0x2a, 0xff, 0x03,              //   USAGE_MAXIMUM (0x3ff)
+    0x95, 0x04,                    //   REPORT_COUNT (4)
+    0x75, 0x10,                    //   REPORT_SIZE (16)
+    0x81, 0x00,                    //   INPUT (Data,Ary,Abs)
     0xc0                           // END_COLLECTION
 };
 __code uint8_t KbdReportDescrLen = sizeof(KbdReportDescr);

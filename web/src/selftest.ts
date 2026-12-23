@@ -10,6 +10,7 @@ import {
   REPORT_SIZE,
   decodeAck,
   decodeConfigDump,
+  decodeKeymap,
   decodeFwInfo,
   decodeInputEvent,
   encodeSave,
@@ -99,8 +100,25 @@ if (dump) {
   eq('cfg effect', cfg.effect, Effect.RAINBOW);
   eq('cfg flags', cfg.flags, Flag.IDLE_DIM_ON);
   eq('cfg rgb[0].r', cfg.rgb[0]!.r, 255);
-  eq('cfg keymap slot3 mod', cfg.keymap[3]!.modifier, 0x04);
   eq('cfg keymap slot3 code', cfg.keymap[3]!.keycode, 0x50);
+}
+
+dev.handleOutput(encodeSetKey(8, { modifier: 0, keycode: 0xa9 }));
+const mediaDump = dev.handleOutput(cmdReport(Cmd.GET_CONFIG));
+check('media dump returned', mediaDump !== null);
+if (mediaDump) eq('media key survives dump', decodeConfigDump(mediaDump).keymap[8]!.keycode, 0xa9);
+
+dev.handleOutput(encodeSetKey(5, { modifier: 0x05, keycode: 0x4c }));
+dev.handleOutput(encodeSetKey(10, { modifier: 0x02, keycode: 0xa8 }));
+const kmDump = dev.handleOutput(cmdReport(Cmd.GET_KEYMAP));
+check('GET_KEYMAP returned a report', kmDump !== null);
+if (kmDump) {
+  eq('keymap type', inputReportType(kmDump), InputType.KEYMAP);
+  const km = decodeKeymap(kmDump);
+  eq('keymap slot5 mod', km[5]!.modifier, 0x05);
+  eq('keymap slot5 code', km[5]!.keycode, 0x4c);
+  eq('keymap slot10 mod', km[10]!.modifier, 0x02);
+  eq('keymap slot10 code', km[10]!.keycode, 0xa8);
 }
 
 const infoDump = dev.handleOutput(cmdReport(Cmd.GET_INFO));
@@ -108,11 +126,12 @@ check('GET_INFO returned a report', infoDump !== null);
 if (infoDump) {
   eq('FW_INFO type', inputReportType(infoDump), InputType.FW_INFO);
   const info = decodeFwInfo(infoDump);
-  eq('fw minor', info.firmware.minor, 2);
+  eq('fw minor', info.firmware.minor, 4);
   eq('proto major', info.protocol.major, 2);
   eq('key count', info.keyCount, 6);
   eq('led count', info.ledCount, 6);
   check('cap: keymap remap', hasCapability(info.capabilities, Capability.KEYMAP_REMAP));
+  check('cap: media keys', hasCapability(info.capabilities, Capability.MEDIA_KEYS));
   check('cap: idle dim', hasCapability(info.capabilities, Capability.IDLE_DIM));
 }
 

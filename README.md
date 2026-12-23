@@ -50,6 +50,12 @@ Any **CH552 / CH552G macropad with 6 keys + 1 rotary knob** that enumerates as U
 
 Full spec — per-OS binding recipes, the LED/keymap HID protocol, and worked examples for AI agents — is in [`AGENTS.md`](AGENTS.md) ([`llms.txt`](llms.txt) points agents at it).
 
+## Media keys
+
+Any key or knob gesture can send **mute, volume up, volume down, play/pause, next track, previous track or stop** as a real media key, so nothing needs binding on the computer. In the config tool, pick a control, choose from the **Media** group, then save to the device. A common setup is volume on the knob turn and mute on the knob click. The default F13–F23 mapping is unchanged.
+
+This needs firmware **0.3 or newer**; the Media group is hidden on older firmware. Until a release includes it, build the config tool locally (`cd web && npm install && npm run dev`) and flash this repo's `firmware/padkit.bin` with the CLI flasher. Media keys have not yet been tested on a real pad.
+
 ## Make it yours
 
 Six keys and a knob that can send any shortcut, run any command, hit a webhook, or talk to an AI agent. Some starting points:

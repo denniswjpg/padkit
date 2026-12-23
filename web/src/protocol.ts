@@ -20,6 +20,7 @@ export const Cmd = {
   GET_INFO: 0x09,
   IDENTIFY: 0x0a,
   SET_IDLE_DIM: 0x0b,
+  GET_KEYMAP: 0x0c,
 } as const;
 export type CmdValue = (typeof Cmd)[keyof typeof Cmd];
 
@@ -28,6 +29,7 @@ export const InputType = {
   CONFIG_DUMP: 0x82,
   FW_INFO: 0x83,
   ACK: 0x84,
+  KEYMAP: 0x85,
 } as const;
 export type InputTypeValue = (typeof InputType)[keyof typeof InputType];
 
@@ -62,6 +64,8 @@ export const Capability = {
   EFFECTS_MULTI: 1 << 2,
   IDLE_DIM: 1 << 3,
   PUSH_TURN_AXIS: 1 << 4,
+  MEDIA_KEYS: 1 << 5,
+  KEYMAP_READ: 1 << 6,
 } as const;
 
 export const SLOT_KEY_1 = 0;
@@ -179,6 +183,10 @@ export function encodeGetConfig(): Uint8Array {
   return frame(Cmd.GET_CONFIG);
 }
 
+export function encodeGetKeymap(): Uint8Array {
+  return frame(Cmd.GET_KEYMAP);
+}
+
 export function encodeGetInfo(): Uint8Array {
   return frame(Cmd.GET_INFO);
 }
@@ -234,8 +242,9 @@ export function decodeConfigDump(data: DataView | Uint8Array): ConfigDump {
   }
 
   const keymap: KeyMapEntry[] = [];
-  for (let o = 22; o + 1 < REPORT_SIZE; o += 2) {
-    keymap.push({ modifier: b[o] ?? 0, keycode: b[o + 1] ?? 0 });
+  // Firmware dumps only keycodes (bytes 22..31, slots 0..9), no modifiers.
+  for (let o = 22; o < REPORT_SIZE; o++) {
+    keymap.push({ modifier: 0, keycode: b[o] ?? 0 });
   }
   return {
     brightness: b[1] ?? 0,
@@ -244,6 +253,14 @@ export function decodeConfigDump(data: DataView | Uint8Array): ConfigDump {
     rgb,
     keymap,
   };
+}
+
+export function decodeKeymap(data: DataView | Uint8Array): KeyMapEntry[] {
+  const b = asBytes(data);
+  return Array.from({ length: SLOT_COUNT }, (_, i) => ({
+    modifier: b[1 + i * 2] ?? 0,
+    keycode: b[2 + i * 2] ?? 0,
+  }));
 }
 
 export function decodeAck(data: DataView | Uint8Array): Ack {

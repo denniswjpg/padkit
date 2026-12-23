@@ -93,6 +93,21 @@ table, where F13=`0x68` runs consecutively to F23=`0x72`.
 
 ---
 
+### Media keys (firmware 0.3+)
+
+A control can be remapped (vendor `SET_KEY`, or the config tool's **Media** group)
+to send a real media key, with no host binding needed. The default map above is
+unchanged. `SET_KEY` keycodes:
+
+| keycode | `0xA8` | `0xA9` | `0xAA` | `0xAB` | `0xAC` | `0xAD` | `0xAE` |
+|---|---|---|---|---|---|---|---|
+| sends | mute | volume up | volume down | next | previous | stop | play/pause |
+
+Check capability bit 5 in `FW_INFO` first; older firmware does not send these as
+media keys. Wire details are in [`docs/protocol-v2.md`](docs/protocol-v2.md) §7.
+
+---
+
 ## Binding the keys
 
 Because the pad is an ordinary keyboard, you bind F13–F23 with whatever hotkey

@@ -70,12 +70,14 @@ void USB_ISR(void) __interrupt(INT_NO_USB) {
 #define CMD_GET_INFO       0x09
 #define CMD_IDENTIFY       0x0A
 #define CMD_SET_IDLE_DIM   0x0B
+#define CMD_GET_KEYMAP     0x0C
 
 // Input report types (device -> host, byte[0])
 #define IN_EVENT           0x81
 #define IN_CONFIG_DUMP     0x82
 #define IN_FW_INFO         0x83
 #define IN_ACK             0x84
+#define IN_KEYMAP          0x85
 
 // INPUT_EVENT action codes
 #define ACT_KEY_DOWN       0x01
@@ -92,16 +94,25 @@ void USB_ISR(void) __interrupt(INT_NO_USB) {
 
 // Capabilities bitmask reported in FW_INFO
 //   bit0 persistent config, bit1 keymap remap, bit2 effects>1, bit3 idle dim,
-//   bit4 push-turn axis
-#define CAPS               0x0000001FUL
+//   bit4 push-turn axis, bit5 media keys, bit6 keymap read
+#define CAPS               0x0000007FUL
 
 #define FW_VER_MAJOR       0
-#define FW_VER_MINOR       2
+#define FW_VER_MINOR       4
 #define PROTO_VER_MAJOR    2
-#define PROTO_VER_MINOR    0
+#define PROTO_VER_MINOR    2
 
 // Default HID keyboard usages F13..F23 (page 0x07)
 #define HID_F13            0x68           // F14=0x69 ... F23=0x72
+
+// Media keys: keymap codes 0xA8..0xAE (reserved on page 0x07) send these
+// Consumer (page 0x0C) usages. The code alone identifies them, so CONFIG_DUMP
+// and DataFlash need no format change.
+#define MEDIA_FIRST        0xA8
+__code uint8_t MEDIA_USAGE[] = {
+  0xE2, 0xE9, 0xEA, 0xB5, 0xB6, 0xB7, 0xCD  // mute vol+ vol- next prev stop play/pause
+};
+#define IS_MEDIA(c)        ((uint8_t)((c) - MEDIA_FIRST) < sizeof(MEDIA_USAGE))
 
 // ===================================================================================
 // Persistent config (mirror of the DataFlash image, spec §8)
@@ -231,6 +242,15 @@ static void send_config_dump(void) {
   HID_sendVendor(vout);
 }
 
+// Full keymap: 11 x {modifier, keycode} at bytes 1..22. CONFIG_DUMP has no room.
+static void send_keymap(void) {
+  uint8_t i;
+  for(i = 0; i < 32; i++) vout[i] = 0;
+  vout[0] = IN_KEYMAP;
+  for(i = 0; i < 22; i++) vout[1 + i] = g_keymap[i];
+  HID_sendVendor(vout);
+}
+
 static void send_fw_info(void) {
   uint8_t i;
   for(i = 0; i < 32; i++) vout[i] = 0;
@@ -253,13 +273,19 @@ static void kbd_down(uint8_t slot) {
   uint8_t mod = g_keymap[slot*2], code = g_keymap[slot*2 + 1];
   if(g_flags & FLAG_SUPPRESS) return;
   if(!mod && !code) return;                       // disabled control
-  KBD_pressRaw(mod, code);
+  if(IS_MEDIA(code)) {
+    if(mod) KBD_pressRaw(mod, 0);
+    CON_press(MEDIA_USAGE[code - MEDIA_FIRST]);
+  } else KBD_pressRaw(mod, code);
 }
 static void kbd_up(uint8_t slot) {
   uint8_t mod = g_keymap[slot*2], code = g_keymap[slot*2 + 1];
   if(g_flags & FLAG_SUPPRESS) return;
   if(!mod && !code) return;
-  KBD_releaseRaw(mod, code);
+  if(IS_MEDIA(code)) {
+    CON_release(MEDIA_USAGE[code - MEDIA_FIRST]);
+    if(mod) KBD_releaseRaw(mod, 0);
+  } else KBD_releaseRaw(mod, code);
 }
 static void kbd_tap(uint8_t slot) { kbd_down(slot); kbd_up(slot); }
 
@@ -302,7 +328,7 @@ static void process_cmd(void) {
 
     case CMD_SET_FLAGS:                             // [1]=flags
       g_flags = cmd[1];
-      if(g_flags & FLAG_SUPPRESS) KBD_releaseAll(); // drop any held keys cleanly
+      if(g_flags & FLAG_SUPPRESS) { KBD_releaseAll(); CON_releaseAll(); } // drop held keys
       break;
 
     case CMD_SAVE:                                  // persist RAM config -> DataFlash
@@ -319,6 +345,10 @@ static void process_cmd(void) {
 
     case CMD_GET_CONFIG:
       send_config_dump();
+      break;
+
+    case CMD_GET_KEYMAP:
+      send_keymap();
       break;
 
     case CMD_GET_INFO:
