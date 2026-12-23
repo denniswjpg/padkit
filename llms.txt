@@ -18,6 +18,9 @@ Key facts an AI agent needs to wire PadKit into a user's setup:
 - LEDs are set via HID OUTPUT reports (report ID = first byte): id 1 = status
   scene from Num/Caps/Scroll bits; id 3 = static frame [0x03 + 6×RGB]; id 4 =
   effect frame [0x04, effect, 6×RGB]; id 5 = brightness [0x05, 1–255].
+- Media keys (firmware 0.3+, capability bit 5): remap a control with SET_KEY to
+  keycode 0xA8 mute, 0xA9 vol up, 0xAA vol down, 0xAB next, 0xAC previous,
+  0xAD stop, 0xAE play/pause. See docs/protocol-v2.md section 7.
 - Running device USB VID:PID = 1189:8890. ISP bootloader = 4348:55e0.
 - The CH552 bootloader is in mask ROM: flashing cannot brick the chip.
 

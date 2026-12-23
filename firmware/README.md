@@ -22,6 +22,12 @@ the firmware implements it exactly. Interface IF1 defines one **32-byte Output**
 report (host→device commands) and one **32-byte Input** report (device→host events
 and replies), **no report IDs**.
 
+## What v0.3 adds
+
+Media keys: keymap codes `0xA8`–`0xAE` are sent as consumer-control usages (mute, volume,
+next, previous, stop, play/pause) through a second collection on IF0. See
+[`../docs/protocol-v2.md`](../docs/protocol-v2.md) §7.
+
 ## What v0.2 adds over v0.1
 
 - **Separate vendor interface (IF1).** v0.1 exposed a vendor collection *inside* the
