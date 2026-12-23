@@ -16,7 +16,7 @@ PadKit v0.2 enumerates as a composite HID device (running VID:PID `1189:8890`):
 
 | Interface | Purpose | Endpoints | Report descriptor |
 |---|---|---|---|
-| **IF0 — Keyboard** | Universal keybinds: emits F13–F23 (unless suppressed, §5 flag) | EP1 IN | Boot keyboard, Usage Page 0x01 / Usage 0x06 |
+| **IF0 — Keyboard** | Universal keybinds: emits F13–F23 (unless suppressed, §5 flag) | EP1 IN | Boot keyboard, Usage Page 0x01 / Usage 0x06 (report ID 1), plus Consumer Control 0x0C / 0x01 (report ID 2, media keys) |
 | **IF1 — Vendor** | LED / config / input mirror for WebHID + hidapi | EP2 IN + EP2 OUT | **Usage Page `0xFF60`, Usage `0x61`** (QMK raw-HID values) |
 
 The vendor interface defines exactly:
@@ -77,14 +77,14 @@ bitmask in `FW_INFO`. Unknown effect id → fall back to static, no error.
 |---|---|---|
 | `0x81` | `INPUT_EVENT` | `[1]`=control id (§7), `[2]`=action, `[3]`=value. **Always** sent for every control event (independent of SUPPRESS_KEYBOARD, so the daemon sees input even when keystrokes are suppressed). |
 | `0x82` | `CONFIG_DUMP` | `[1]`=brightness, `[2]`=effect id, `[3]`=flags, `[4..21]`=6×RGB defaults, `[22..]`=keymap summary (see §7 encoding, truncated to fit). |
-| `0x83` | `FW_INFO` | `[1..2]`=firmware version (major,minor), `[3..4]`=protocol version (this doc = 2,0), `[5..8]`=capabilities bitmask (LE), `[9]`=key count (6), `[10]`=led count (6). |
+| `0x83` | `FW_INFO` | `[1..2]`=firmware version (major,minor), `[3..4]`=protocol version (this doc = 2,1), `[5..8]`=capabilities bitmask (LE), `[9]`=key count (6), `[10]`=led count (6). |
 | `0x84` | `ACK` | `[1]`=cmd being ack'd, `[2]`=status (0=ok, nonzero=err). |
 
 `INPUT_EVENT` action codes: `0x01`=key down, `0x02`=key up, `0x10`=knob CW, `0x11`=knob CCW,
 `0x12`=knob click, `0x20`=push-turn CW, `0x21`=push-turn CCW.
 
 Capabilities bitmask bits: `0`=persistent config (DataFlash), `1`=keymap remap, `2`=effects>1,
-`3`=idle dim, `4`=push-turn axis. Web tool/daemon should feature-gate UI on these.
+`3`=idle dim, `4`=push-turn axis, `5`=media keys. Web tool/daemon should feature-gate UI on these.
 
 ## 7. Control slots & keymap encoding
 
@@ -108,6 +108,14 @@ Slot ids used by `SET_KEY` / `IDENTIFY` / `INPUT_EVENT` control id:
 LShift, bit2 LAlt, bit3 LGUI, …); `keycode` is a standard HID Keyboard/Keypad usage (page 0x07).
 Setting keycode `0` disables that control's keystroke (still emits INPUT_EVENT). The device
 still applies tap/hold at the host layer — the firmware only sends raw down/up.
+
+**Media keys** (protocol 2.1, capability bit 5): these `keycode` values are reserved on page 0x07
+and are sent by the firmware as Consumer (page 0x0C) usages instead.
+
+| keycode | `0xA8` | `0xA9` | `0xAA` | `0xAB` | `0xAC` | `0xAD` | `0xAE` |
+|---|---|---|---|---|---|---|---|
+| key | mute | volume up | volume down | next | previous | stop | play/pause |
+| consumer usage | `0xE2` | `0xE9` | `0xEA` | `0xB5` | `0xB6` | `0xB7` | `0xCD` |
 
 ## 8. DataFlash layout (device-side, informative)
 

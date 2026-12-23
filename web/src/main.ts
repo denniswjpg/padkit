@@ -300,6 +300,7 @@ function buildKeycodeSelect(current: number, onChange: (code: number) => void): 
   const sel = el('select', { 'aria-label': 'Key to send' });
   sel.append(el('option', { value: '0', text: 'Nothing (key does not send)' }));
   for (const grp of KEYCODE_GROUPS) {
+    if (grp.cap && !capOK(grp.cap)) continue;
     const og = document.createElement('optgroup');
     og.label = grp.group;
     for (const o of grp.options) {

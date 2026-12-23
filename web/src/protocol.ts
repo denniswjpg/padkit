@@ -62,6 +62,7 @@ export const Capability = {
   EFFECTS_MULTI: 1 << 2,
   IDLE_DIM: 1 << 3,
   PUSH_TURN_AXIS: 1 << 4,
+  MEDIA_KEYS: 1 << 5,
 } as const;
 
 export const SLOT_KEY_1 = 0;

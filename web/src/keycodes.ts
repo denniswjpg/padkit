@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+import { Capability } from './protocol.ts';
+
 export interface KeycodeOption {
   code: number;
   label: string;
@@ -7,6 +9,7 @@ export interface KeycodeOption {
 
 export interface KeycodeGroup {
   group: string;
+  cap?: number;
   options: KeycodeOption[];
 }
 
@@ -27,6 +30,20 @@ export const KEYCODE_GROUPS: KeycodeGroup[] = [
     options: [
       ...Array.from({ length: 12 }, (_, i) => ({ code: 0x68 + i, label: `F${13 + i}` })),
       ...Array.from({ length: 12 }, (_, i) => ({ code: 0x3a + i, label: `F${1 + i}` })),
+    ],
+  },
+  {
+    group: 'Media',
+    cap: Capability.MEDIA_KEYS,
+    // Firmware codes (reserved on page 0x07) that it sends as consumer usages.
+    options: [
+      { code: 0xa8, label: 'Mute' },
+      { code: 0xa9, label: 'Volume up' },
+      { code: 0xaa, label: 'Volume down' },
+      { code: 0xae, label: 'Play/Pause' },
+      { code: 0xab, label: 'Next track' },
+      { code: 0xac, label: 'Previous track' },
+      { code: 0xad, label: 'Stop' },
     ],
   },
   {

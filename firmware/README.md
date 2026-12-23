@@ -56,7 +56,7 @@ make all      # bin + hex, keep intermediates
 make clean    # remove build artifacts
 ```
 
-`make bin` prints a FLASH/IRAM/XRAM size summary. The v0.2 build is **6815 bytes**
+`make bin` prints a FLASH/IRAM/XRAM size summary. The v0.3 build (media keys) is **6728 bytes** with SDCC 4.6.0
 of flash (v0.1 was 4985); it fits the CH552's 16 KB with wide margin.
 
 ## USB descriptor sanity check
@@ -70,9 +70,9 @@ computed by the compiler, not hand-typed. Verified against the built `padkit.bin
 | `bNumInterfaces` | 2 | IF0 keyboard + IF1 vendor |
 | IF0 endpoints | EP1 IN `0x81`, 16-byte, interrupt | boot keyboard |
 | IF1 endpoints | EP2 IN `0x82` + EP2 OUT `0x02`, 32-byte, interrupt | vendor raw-HID |
-| IF0 report descriptor | 48 bytes | keyboard, usage page 0x01 / usage 0x06, report ID 1 |
+| IF0 report descriptor | 73 bytes | keyboard (0x01 / 0x06, report ID 1) + consumer control (0x0C / 0x01, report ID 2) |
 | IF1 report descriptor | 34 bytes | vendor, usage page **0xFF60** / usage **0x61**, 32-byte IN + 32-byte OUT, no report IDs |
-| `bcdDevice` | 0x0200 | v2.0 |
+| `bcdDevice` | 0x0201 | v2.1 |
 
 Endpoint buffer RAM (below `XRAM_LOC` 0x100 = 256 B): EP0 `[0..63]`, EP1 `[64..81]`,
 EP2 `[82..209]` (128 B: OUT low half `[0..63]`, IN high half `[64..127]`, per the

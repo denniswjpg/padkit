@@ -26,7 +26,7 @@
 // USB device descriptor
 #define USB_VENDOR_ID       0x1189      // VID
 #define USB_PRODUCT_ID      0x8890      // PID
-#define USB_DEVICE_VERSION  0x0200      // v2.0 (BCD-format) — composite HID
+#define USB_DEVICE_VERSION  0x0201      // v2.1 (BCD-format) — adds consumer collection
 
 // USB configuration descriptor
 #define USB_MAX_POWER_mA    50          // max power in mA

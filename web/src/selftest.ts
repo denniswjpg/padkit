@@ -102,16 +102,22 @@ if (dump) {
   eq('cfg keymap slot3 code', cfg.keymap[3]!.keycode, 0x50);
 }
 
+dev.handleOutput(encodeSetKey(8, { modifier: 0, keycode: 0xa9 }));
+const mediaDump = dev.handleOutput(cmdReport(Cmd.GET_CONFIG));
+check('media dump returned', mediaDump !== null);
+if (mediaDump) eq('media key survives dump', decodeConfigDump(mediaDump).keymap[8]!.keycode, 0xa9);
+
 const infoDump = dev.handleOutput(cmdReport(Cmd.GET_INFO));
 check('GET_INFO returned a report', infoDump !== null);
 if (infoDump) {
   eq('FW_INFO type', inputReportType(infoDump), InputType.FW_INFO);
   const info = decodeFwInfo(infoDump);
-  eq('fw minor', info.firmware.minor, 2);
+  eq('fw minor', info.firmware.minor, 3);
   eq('proto major', info.protocol.major, 2);
   eq('key count', info.keyCount, 6);
   eq('led count', info.ledCount, 6);
   check('cap: keymap remap', hasCapability(info.capabilities, Capability.KEYMAP_REMAP));
+  check('cap: media keys', hasCapability(info.capabilities, Capability.MEDIA_KEYS));
   check('cap: idle dim', hasCapability(info.capabilities, Capability.IDLE_DIM));
 }
 
